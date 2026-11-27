@@ -1,781 +1,352 @@
-
 <!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#080a0e">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>DARK | IMPERIUM — Конструктор уведомлений</title>
-
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-:root {
-  --app-bg: #080a0e;
-  --panel: #11151b;
-  --panel-2: #171c23;
-  --panel-3: #1d232c;
-  --line: #292f38;
-  --line-light: #353d48;
-
-  --text: #edf0f4;
-  --text-secondary: #929ba7;
-  --text-muted: #68727f;
-
-  --accent: #aeb8c5;
-  --accent-hover: #d2dae3;
-  --green: #287c60;
-  --green-hover: #329572;
-
-  --game-bg: #e2e9f0;
-  --game-text: #2c3e50;
-
-  --c-purple: #76568F;
-  --c-blue: #526F91;
-  --c-green: #56816D;
-  --c-amber: #AD8050;
-  --c-red: #A56868;
-}
-
-* {
-  box-sizing: border-box;
-  -webkit-tap-highlight-color: transparent;
-}
-
-html, body {
-  margin: 0;
-  min-height: 100%;
-  background: var(--app-bg);
-  color: var(--text);
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
-}
-
-body {
-  padding:
-    calc(12px + env(safe-area-inset-top))
-    12px
-    calc(18px + env(safe-area-inset-bottom));
-}
-
-button {
-  font: inherit;
-  cursor: pointer;
-}
-
-.app {
-  max-width: 720px;
-  margin: 0 auto;
-}
-
-/* BRAND HEADER */
-
-.brand-header {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 18px;
-  padding: 5px 2px 15px;
-  border-bottom: 1px solid var(--line);
-}
-
-.brand-mark {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 42px;
-  height: 42px;
-  flex-shrink: 0;
-  border: 1px solid #46505c;
-  border-radius: 10px;
-  background: linear-gradient(145deg, #222a34, #10141a);
-  color: #d5dde6;
-  font-size: 23px;
-}
-
-.brand-info {
-  min-width: 0;
-}
-
-.brand-info strong {
-  display: block;
-  color: #f0f2f5;
-  font-size: 14px;
-  font-weight: 850;
-  letter-spacing: .11em;
-}
-
-.brand-info small {
-  display: block;
-  margin-top: 4px;
-  color: var(--text-muted);
-  font-size: 9px;
-  font-weight: 800;
-  letter-spacing: .2em;
-}
-
-.brand-version {
-  margin-left: auto;
-  padding: 6px 9px;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  color: #aeb8c5;
-  font-family: monospace;
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: .08em;
-}
-
-/* TABS */
-
-.tabs {
-  display: flex;
-  gap: 5px;
-  margin-bottom: 12px;
-  padding: 5px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: #0e1217;
-}
-
-.tab {
-  flex: 1;
-  min-width: 0;
-  border: 1px solid transparent;
-  border-radius: 7px;
-  padding: 11px 5px;
-  background: transparent;
-  color: var(--text-secondary);
-  font-size: 12px;
-  font-weight: 750;
-  transition: .18s ease;
-}
-
-.tab.active {
-  border-color: #39424e;
-  background: #252c35;
-  color: #f0f3f7;
-}
-
-/* PANELS */
-
-.panel {
-  padding: 15px;
-  border: 1px solid var(--line);
-  border-radius: 11px;
-  background: var(--panel);
-  box-shadow: 0 8px 24px #0003;
-}
-
-.hidden {
-  display: none !important;
-}
-
-.eyebrow {
-  margin: 2px 0 11px;
-  color: #8e99a6;
-  font-size: 10px;
-  font-weight: 850;
-  letter-spacing: .16em;
-  text-transform: uppercase;
-}
-
-/* EDITOR TOOLS */
-
-.tools,
-.palette,
-.actions,
-.template-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 7px;
-}
-
-.tool {
-  min-height: 36px;
-  border: 1px solid var(--line-light);
-  border-radius: 7px;
-  padding: 8px 11px;
-  background: var(--panel-3);
-  color: #dce2e9;
-  font-size: 12px;
-  font-weight: 700;
-  transition: .15s ease;
-}
-
-.tool:active {
-  background: #303945;
-}
-
-.tool.primary {
-  border-color: #3b4653;
-  background: #242c36;
-}
-
-.tool.muted {
-  margin-left: auto;
-  border-color: #303740;
-  background: #151a20;
-  color: #8c97a4;
-}
-
-.swatch {
-  width: 34px;
-  height: 34px;
-  border: 2px solid #ffffff25;
-  border-radius: 7px;
-  transition: .15s ease;
-}
-
-.swatch:active {
-  transform: scale(.92);
-  border-color: #fff;
-}
-
-/* TEXTAREA */
-
-textarea {
-  display: block;
-  width: 100%;
-  min-height: 220px;
-  margin-top: 12px;
-  padding: 13px;
-  border: 1px solid #303945;
-  border-radius: 8px;
-  background: #0b0f14;
-  color: #e1e7ed;
-  font: 13px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  resize: vertical;
-  outline: none;
-  caret-color: #d8e0e9;
-}
-
-textarea::placeholder {
-  color: #586371;
-}
-
-textarea:focus {
-  border-color: #657385;
-  box-shadow: 0 0 0 2px #aeb8c510;
-}
-
-/* ACTION BAR */
-
-.actionbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin-top: 12px;
-}
-
-.counter {
-  color: #8d98a5;
-  font-family: monospace;
-  font-size: 12px;
-  font-weight: 750;
-}
-
-.counter.over {
-  color: #ed8585;
-}
-
-.copy {
-  border: 1px solid #367d64;
-  border-radius: 7px;
-  padding: 10px 14px;
-  background: #24644f;
-  color: #f1fff8;
-  font-size: 12px;
-  font-weight: 800;
-}
-
-.copy:active {
-  background: #328365;
-}
-
-/* PREVIEW */
-
-.preview-title {
-  margin: 7px 0 10px;
-  color: #8e99a6;
-  font-size: 10px;
-  font-weight: 850;
-  letter-spacing: .13em;
-  text-transform: uppercase;
-}
-
-.game-window {
-  min-height: 160px;
-  padding: 15px;
-  border: 1px solid #b0c4de;
-  border-radius: 7px;
-  background: var(--game-bg);
-  color: var(--game-text);
-  font: 15px/1.5 Arial, Helvetica, sans-serif;
-  overflow-wrap: anywhere;
-  word-break: break-word;
-}
-
-.game-window b {
-  font-weight: 700;
-}
-
-.game-window i {
-  font-style: italic;
-}
-
-.game-window u {
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-
-.empty {
-  color: #778492;
-  font-style: italic;
-}
-
-/* TEMPLATE CATEGORY */
-
-.category {
-  display: flex;
-  align-items: center;
-  gap: 13px;
-  width: 100%;
-  padding: 15px;
-  border: 1px solid #343c47;
-  border-radius: 9px;
-  background: linear-gradient(135deg, #1d242d, #12171e);
-  color: var(--text);
-  text-align: left;
-  transition: .15s ease;
-}
-
-.category:active {
-  border-color: #667384;
-  background: #202833;
-}
-
-.category .symbol {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 42px;
-  height: 42px;
-  border: 1px solid #3a4552;
-  border-radius: 8px;
-  background: #252d37;
-  font-size: 21px;
-}
-
-.category strong {
-  display: block;
-  font-size: 14px;
-  font-weight: 800;
-}
-
-.category small {
-  display: block;
-  margin-top: 4px;
-  color: #8994a1;
-  font-size: 11px;
-}
-
-/* DAYS GRID */
-
-.days {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-  margin-top: 12px;
-}
-
-.day {
-  min-height: 78px;
-  padding: 12px;
-  border: 1px solid #303945;
-  border-radius: 8px;
-  background: #151a21;
-  color: #e8edf2;
-  text-align: left;
-  transition: .15s ease;
-}
-
-.day:before {
-  content: "";
-  display: block;
-  width: 25px;
-  height: 2px;
-  margin-bottom: 10px;
-  border-radius: 4px;
-  background: #8798a9;
-}
-
-.day:active {
-  border-color: #7c8b9c;
-  background: #202832;
-}
-
-.day strong {
-  display: block;
-  font-size: 13px;
-  font-weight: 800;
-}
-
-.day small {
-  display: block;
-  margin-top: 5px;
-  color: #7f8b98;
-  font-size: 10px;
-}
-
-.day.unavailable {
-  opacity: .45;
-}
-
-.day.unavailable:before {
-  background: #555e69;
-}
-
-/* TEMPLATE DETAIL */
-
-.back {
-  margin-bottom: 12px;
-  border: 1px solid #343d48;
-  border-radius: 7px;
-  padding: 9px 12px;
-  background: #191f27;
-  color: #c3ccd6;
-  font-size: 12px;
-  font-weight: 750;
-}
-
-.back:active {
-  background: #29323d;
-}
-
-.detail-title {
-  margin: 4px 0 13px;
-  color: #edf1f5;
-  font-size: 18px;
-  font-weight: 850;
-}
-
-/* POSTER */
-
-.poster {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 150px;
-  margin-bottom: 12px;
-  overflow: hidden;
-  border: 1px solid #343e4a;
-  border-radius: 9px;
-  background:
-    linear-gradient(135deg, #101720, #252e39 55%, #111820);
-  text-align: center;
-}
-
-.poster:after {
-  content: "";
-  position: absolute;
-  inset: 8px;
-  border: 1px solid #ffffff12;
-  border-radius: 5px;
-  pointer-events: none;
-}
-
-.poster img {
-  position: relative;
-  z-index: 1;
-  display: block;
-  width: 100%;
-  max-height: 260px;
-  object-fit: cover;
-}
-
-.poster-placeholder {
-  position: relative;
-  z-index: 1;
-  padding: 25px 15px;
-}
-
-.poster-placeholder strong {
-  display: block;
-  color: #e3e8ed;
-  font-size: 18px;
-  font-weight: 850;
-  letter-spacing: .13em;
-}
-
-.poster-placeholder small {
-  display: block;
-  margin-top: 9px;
-  color: #9ba7b4;
-  font-size: 10px;
-  font-weight: 700;
-  line-height: 1.7;
-  letter-spacing: .14em;
-}
-
-.poster-controls {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  align-items: center;
-  margin: 0 0 13px;
-  color: #9aa5b1;
-  font-size: 11px;
-}
-
-.poster-controls input {
-  max-width: 100%;
-  color: #aeb8c5;
-  font-size: 11px;
-}
-
-.template-count {
-  margin: 8px 0;
-  color: #8d98a5;
-  font-family: monospace;
-  font-size: 11px;
-  font-weight: 700;
-}
-
-.template-actions {
-  margin-top: 12px;
-}
-
-.template-actions button {
-  flex: 1;
-  min-width: 120px;
-  border: 1px solid transparent;
-  border-radius: 7px;
-  padding: 12px;
-  color: #fff;
-  font-size: 12px;
-  font-weight: 800;
-}
-
-.use {
-  border-color: #367d64 !important;
-  background: #24644f;
-}
-
-.copy-blue {
-  border-color: #485665 !important;
-  background: #303b48;
-}
-
-.use:active {
-  background: #328365;
-}
-
-.copy-blue:active {
-  background: #435264;
-}
-
-/* NOTES */
-
-.note {
-  margin-top: 13px;
-  padding: 11px 12px;
-  border-left: 2px solid #596777;
-  border-radius: 0 6px 6px 0;
-  background: #151a21;
-  color: #8793a0;
-  font-size: 11px;
-  line-height: 1.55;
-}
-
-/* MOBILE */
-
-@media(max-width:380px) {
-  body {
-    padding-left: 8px;
-    padding-right: 8px;
+  :root {
+    --bg: #0f1115;
+    --surface: #171a21;
+    --surface-2: #1f242d;
+    --border: #2c3340;
+    --text: #e6e9ef;
+    --text-muted: #8b95a5;
+    --accent: #76568F;
+    --accent-hover: #8a67a6;
+    --blue: #526F91;
+    --green: #56816D;
+    --gold: #AD8050;
+    --red: #A56868;
   }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 40px; }
+  .header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand-icon { color: var(--accent); font-size: 20px; }
+  .brand-title { font-weight: 700; font-size: 15px; letter-spacing: 0.5px; }
+  .brand-sub { font-size: 11px; color: var(--text-muted); }
+  .server-badge { background: var(--surface-2); border: 1px solid var(--border); padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; color: var(--gold); }
 
+  .tabs { display: flex; background: var(--surface); border-bottom: 1px solid var(--border); padding: 0 12px; }
   .tab {
-    font-size: 11px;
+    flex: 1; text-align: center; padding: 12px 8px; font-size: 13px; font-weight: 600;
+    color: var(--text-muted); border-bottom: 2px solid transparent; cursor: pointer; transition: 0.2s;
+  }
+  .tab.active { color: var(--text); border-bottom-color: var(--accent); }
+
+  .container { max-width: 720px; margin: 0 auto; padding: 16px; }
+  .section { display: none; }
+  .section.active { display: block; }
+
+  .toolbar {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+    padding: 10px; margin-bottom: 12px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+  }
+  .tool-btn {
+    background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+    padding: 6px 11px; border-radius: 6px; font-size: 13px; cursor: pointer; font-weight: 600;
+  }
+  .tool-btn:active { transform: scale(0.97); }
+  .color-dots { display: flex; gap: 6px; align-items: center; margin-left: auto; flex-wrap: wrap; }
+  .color-dot {
+    width: 24px; height: 24px; border-radius: 50%; border: 2px solid #fff3; cursor: pointer;
+  }
+  .color-picker-wrap { position: relative; width: 24px; height: 24px; }
+  .color-picker-wrap input { opacity: 0; position: absolute; inset: 0; width: 100%; height: 100%; cursor: pointer; }
+  .color-picker-icon {
+    width: 24px; height: 24px; border-radius: 50%; border: 1px dashed var(--text-muted);
+    display: flex; align-items: center; justify-content: center; font-size: 12px; color: var(--text-muted);
   }
 
-  .tool {
-    padding: 8px;
-    font-size: 11px;
+  .editor-wrap { position: relative; }
+  textarea {
+    width: 100%; min-height: 290px; background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; padding: 14px; color: var(--text); font-size: 14px; line-height: 1.5;
+    resize: vertical; outline: none;
   }
+  textarea:focus { border-color: var(--accent); }
+  .counter-bar {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-top: 8px; font-size: 12px; color: var(--text-muted);
+  }
+  .counter-val.over { color: var(--red); font-weight: 700; }
 
-  .game-window {
-    padding: 11px;
-    font-size: 14px;
+  .actions-row { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+  .btn {
+    flex: 1; min-width: 130px; padding: 11px 14px; border-radius: 8px; border: none;
+    font-size: 13px; font-weight: 600; cursor: pointer; text-align: center; transition: 0.2s;
   }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { background: var(--accent-hover); }
+  .btn-secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+  .btn-danger { background: rgba(165, 104, 104, 0.15); color: #e29d9d; border: 1px solid rgba(165, 104, 104, 0.35); flex: 0 0 auto; min-width: auto; }
 
-  .brand-info strong {
-    font-size: 12px;
+  .preview-box {
+    background: #14171d; border: 1px solid var(--border); border-radius: 12px;
+    padding: 16px; margin-top: 12px; line-height: 1.55; font-size: 14px; white-space: pre-wrap; word-break: break-word;
   }
-}
+  .preview-label { font-size: 12px; color: var(--text-muted); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px; }
+
+  /* Library */
+  .lib-note {
+    background: rgba(173, 128, 80, 0.12); border: 1px solid rgba(173, 128, 80, 0.3);
+    color: #d8b894; padding: 10px 12px; border-radius: 8px; font-size: 12px; margin-bottom: 14px; line-height: 1.45;
+  }
+  .cat-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+  .cat-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    padding: 14px 16px; cursor: pointer; display: flex; justify-content: space-between; align-items: center;
+    transition: 0.15s;
+  }
+  .cat-card:hover { border-color: var(--accent); }
+  .cat-title { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+  .cat-desc { font-size: 12px; color: var(--text-muted); }
+  .cat-badge { background: var(--surface-2); border: 1px solid var(--border); padding: 4px 9px; border-radius: 6px; font-size: 11px; color: var(--text-muted); white-space: nowrap; }
+
+  .back-link {
+    display: inline-flex; align-items: center; gap: 6px; color: var(--gold);
+    font-size: 13px; font-weight: 600; cursor: pointer; margin-bottom: 12px;
+  }
+  .tpl-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    padding: 14px; margin-bottom: 12px;
+  }
+  .tpl-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 8px; }
+  .tpl-title { font-size: 15px; font-weight: 700; }
+  .tpl-meta { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+  .tpl-len { font-size: 11px; background: var(--surface-2); padding: 3px 7px; border-radius: 5px; color: var(--green); font-weight: 600; }
+  .tpl-preview {
+    background: var(--bg); border: 1px solid var(--border); border-radius: 8px;
+    padding: 10px 12px; font-size: 13px; line-height: 1.45; white-space: pre-wrap; margin-bottom: 10px;
+  }
+  .poster-box { margin-bottom: 10px; }
+  .poster-img { max-width: 100%; max-height: 220px; border-radius: 8px; border: 1px solid var(--border); display: block; margin-top: 6px; }
+  .poster-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
+  .file-label {
+    background: var(--surface-2); border: 1px dashed var(--border); padding: 6px 10px;
+    border-radius: 6px; font-size: 12px; color: var(--text-muted); cursor: pointer;
+  }
+  .file-label input { display: none; }
+  .tpl-btns { display: flex; gap: 8px; }
+  .toast {
+    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+    background: #252b36; border: 1px solid var(--accent); color: #fff;
+    padding: 10px 18px; border-radius: 8px; font-size: 13px; font-weight: 600;
+    opacity: 0; pointer-events: none; transition: 0.25s; z-index: 100;
+  }
+  .toast.show { opacity: 1; }
 </style>
 </head>
-
 <body>
-<div class="app">
 
-  <header class="brand-header">
-    <div class="brand-mark">◈</div>
-    <div class="brand-info">
-      <strong>DARK | IMPERIUM</strong>
-      <small>IMPERIUM COMMAND</small>
+<div class="header">
+  <div class="brand">
+    <div class="brand-icon">◈</div>
+    <div>
+      <div class="brand-title">DARK | IMPERIUM</div>
+      <div class="brand-sub">IMPERIUM COMMAND · #390</div>
     </div>
-    <div class="brand-version">#390</div>
-  </header>
-
-  <nav class="tabs">
-    <button class="tab active" data-tab="editor">Редактор</button>
-    <button class="tab" data-tab="preview">Просмотр</button>
-    <button class="tab" data-tab="templates">Шаблоны</button>
-  </nav>
-
-  <section id="editor" class="panel">
-    <div class="eyebrow">Форматирование</div>
-
-    <div class="tools">
-      <button class="tool primary" data-wrap="[b]" data-close="[/b]"><b>B</b> Жирный</button>
-      <button class="tool primary" data-wrap="[i]" data-close="[/i]"><i>I</i> Курсив</button>
-      <button class="tool primary" data-wrap="[u]" data-close="[/u]"><u>U</u> Подчеркнуть</button>
-      <button class="tool muted" id="hideKeyboard">Скрыть клавиатуру</button>
-    </div>
-
-    <div class="eyebrow" style="margin-top:15px">Цвет текста</div>
-
-    <div class="palette" id="palette">
-      <button class="swatch" title="Фиолетовый" style="background:#76568F" data-color="76568F"></button>
-      <button class="swatch" title="Стальной синий" style="background:#526F91" data-color="526F91"></button>
-      <button class="swatch" title="Приглушённый зелёный" style="background:#56816D" data-color="56816D"></button>
-      <button class="swatch" title="Янтарный" style="background:#AD8050" data-color="AD8050"></button>
-      <button class="swatch" title="Бордовый" style="background:#A56868" data-color="A56868"></button>
-    </div>
-
-    <textarea id="inputArea" maxlength="1000" placeholder="Введите текст уведомления..." autocomplete="off" autocorrect="off" spellcheck="false"></textarea>
-
-    <div class="actionbar">
-      <div id="charCount" class="counter">0 / 1000</div>
-      <button class="copy" id="copyEditor">Копировать текст</button>
-    </div>
-  </section>
-
-  <section id="preview" class="hidden">
-    <div class="preview-title">Предпросмотр в стиле игрового уведомления</div>
-    <div class="game-window" id="previewArea">
-      <span class="empty">Здесь появится уведомление.</span>
-    </div>
-  </section>
-
-  <section id="templates" class="hidden">
-
-    <div id="templateHome">
-      <div class="eyebrow">Библиотека шаблонов</div>
-
-      <button class="category" id="openDuel">
-        <span class="symbol">🏆</span>
-        <span>
-          <strong>Дуэль альянсов</strong>
-          <small>Еженедельный план по дням</small>
-        </span>
-      </button>
-
-      <div class="note">
-        Постеры можно добавить к каждому дню отдельно. Текст шаблона остаётся без эмодзи, чтобы игра не отображала квадраты.
-      </div>
-    </div>
-
-    <div id="duelDays" class="hidden">
-      <button class="back" id="backHome">← К категориям</button>
-      <div class="eyebrow">Дуэль альянсов · время сервера UTC−2</div>
-      <div class="days" id="daysGrid"></div>
-    </div>
-
-    <div id="templateDetail" class="hidden">
-      <button class="back" id="backDays">← Ко всем дням</button>
-
-      <h2 class="detail-title" id="detailTitle"></h2>
-
-      <div class="poster" id="poster">
-        <div class="poster-placeholder" id="posterPlaceholder">
-          <strong>DARK | IMPERIUM</strong>
-          <small>ДУЭЛЬ АЛЬЯНСОВ<br>ПЛАН ДНЯ</small>
-        </div>
-      </div>
-
-      <div class="poster-controls">
-        <label for="posterUpload">Добавить постер:</label>
-        <input id="posterUpload" type="file" accept="image/*">
-      </div>
-
-      <div class="template-count" id="templateCount"></div>
-      <div class="game-window" id="templatePreview"></div>
-
-      <div class="template-actions">
-        <button class="copy-blue" id="copyTemplate">Копировать</button>
-        <button class="use" id="useTemplate">Использовать шаблон</button>
-      </div>
-    </div>
-
-  </section>
+  </div>
+  <div class="server-badge">UTC−2</div>
 </div>
 
+<div class="tabs">
+  <div class="tab active" data-tab="editor" onclick="switchTab('editor')">Редактор</div>
+  <div class="tab" data-tab="preview" onclick="switchTab('preview')">Просмотр</div>
+  <div class="tab" data-tab="templates" onclick="switchTab('templates')">Шаблоны</div>
+</div>
+
+<div class="container">
+  <!-- EDITOR -->
+  <div id="sec-editor" class="section active">
+    <div class="toolbar">
+      <button class="tool-btn" onclick="wrapTag('[b]', '[/b]')"><b>B</b></button>
+      <button class="tool-btn" onclick="wrapTag('[i]', '[/i]')"><i>I</i></button>
+      <button class="tool-btn" onclick="wrapTag('[u]', '[/u]')"><u>U</u></button>
+      <button class="tool-btn" onclick="document.getElementById('editorArea').blur()">Скрыть клав.</button>
+      <div class="color-dots">
+        <div class="color-dot" style="background:#76568F" title="Фиолетовый [76568F]" onclick="wrapColor('76568F')"></div>
+        <div class="color-dot" style="background:#526F91" title="Синий [526F91]" onclick="wrapColor('526F91')"></div>
+        <div class="color-dot" style="background:#56816D" title="Зеленый [56816D]" onclick="wrapColor('56816D')"></div>
+        <div class="color-dot" style="background:#AD8050" title="Золотой [AD8050]" onclick="wrapColor('AD8050')"></div>
+        <div class="color-dot" style="background:#A56868" title="Красный [A56868]" onclick="wrapColor('A56868')"></div>
+        <div class="color-picker-wrap" title="Свой HEX">
+          <div class="color-picker-icon">+</div>
+          <input type="color" onchange="wrapColor(this.value.replace('#','').toUpperCase())">
+        </div>
+      </div>
+    </div>
+
+    <div class="editor-wrap">
+      <textarea id="editorArea" placeholder="Введите текст уведомления или выберите готовый план во вкладке «Шаблоны»..." oninput="onEditorInput()"></textarea>
+    </div>
+
+    <div class="counter-bar">
+      <span>Эмодзи удаляются автоматически при копировании</span>
+      <span id="charCounter" class="counter-val">0 / 1000</span>
+    </div>
+
+    <div class="actions-row">
+      <button class="btn btn-primary" onclick="copyText(document.getElementById('editorArea').value)">Копировать текст</button>
+      <button class="btn btn-secondary" onclick="switchTab('preview')">Предпросмотр</button>
+      <button class="btn btn-danger" onclick="clearEditor()">Очистить</button>
+    </div>
+  </div>
+
+  <!-- PREVIEW -->
+  <div id="sec-preview" class="section">
+    <div class="preview-label">Предпросмотр в стиле игрового уведомления</div>
+    <div id="previewBox" class="preview-box">Здесь появится уведомление.</div>
+    <div class="actions-row">
+      <button class="btn btn-primary" onclick="copyText(document.getElementById('editorArea').value)">Копировать текст</button>
+      <button class="btn btn-secondary" onclick="switchTab('editor')">Вернуться в редактор</button>
+    </div>
+  </div>
+
+  <!-- TEMPLATES -->
+  <div id="sec-templates" class="section">
+    <div class="lib-note">
+      Постеры можно добавить к любому шаблону отдельно. Текст остаётся без эмодзи, чтобы игра не отображала квадраты, и строго укладывается в лимит 1000 символов.
+    </div>
+    <div id="libContent"></div>
+  </div>
+</div>
+
+<div id="toast" class="toast">Скопировано в буфер обмена</div>
+
 <script>
-const templates = {
-  tuesday: {
-    day:"Вторник",
-    text:`[76568F][b]ДУЭЛЬ АЛЬЯНСОВ — ВТОРНИК[/b][-]
+// Telegram WebApp SDK Init
+const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+let activeCategory = null;
+
+if (tg) {
+  tg.ready();
+  tg.expand();
+  tg.BackButton.onClick(() => {
+    if (activeCategory) {
+      activeCategory = null;
+      renderLibrary();
+      updateTgBackButton();
+    } else {
+      switchTab('editor');
+    }
+  });
+}
+
+function updateTgBackButton() {
+  if (!tg) return;
+  const activeTab = document.querySelector('.tab.active').dataset.tab;
+  if (activeTab === 'templates' && activeCategory) {
+    tg.BackButton.show();
+  } else if (activeTab !== 'editor') {
+    tg.BackButton.show();
+  } else {
+    tg.BackButton.hide();
+  }
+}
+
+const TEMPLATE_CATEGORIES = [
+  {
+    id: "alliance_duel",
+    title: "Дуэль альянсов (БА)",
+    desc: "Еженедельный план по дням (Пн–Вс) со слотами времени",
+    badge: "7 шаблонов",
+    items: [
+      {
+        id: "duel_mon",
+        title: "Понедельник — Улучшение Ворона",
+        sub: "Дуэль альянсов · время сервера UTC−2",
+        text: `[76568F][b]ДУЭЛЬ АЛЬЯНСОВ — ПОНЕДЕЛЬНИК[/b][-]
 [526F91]Время сервера: UTC−2[-]
 
 [526F91][b]00:00–04:00[/b][-]
-• распаковываем все постройки;
-• ставим короткие здания и завершаем вручную.
-[56816D]Очки БА и БНВ: завершение построек и строительные ускорения.[-]
+• тратим энергию (рейды, крысы, задания башни).
+[56816D]Очки БА: энергия, плоды и эссенция ворона.[-]
 
 [526F91][b]04:00–08:00[/b][-]
-• обучаем войска.
+• строительство — копим до вторника.
 
 [526F91][b]08:00–12:00[/b][-]
-• улучшаем технологии.
+• обучение войск — ставим без ускорений.
 
 [526F91][b]12:00–16:00[/b][-]
-• тратим энергию;
-• при необходимости немного кормим ворона.
-[AD8050]Основной день кормления — понедельник, этап можно пропустить.[-]
+• исследования — ставим без ускорений.
 
 [526F91][b]16:00–20:00[/b][-]
-• используем немного противоядия;
-• призываем героев в таверне.
-[AD8050]Основной день улучшения героев — четверг, этап можно пропустить.[-]
+• таверна и противоядие — лучше пропустить до четверга.
 
 [AD8050][b]ДОПОЛНИТЕЛЬНО:[/b][-]
-• проводим UR секретную операцию и отправляем UR караван;
-• нанимаем выживших в таверне;
-• улучшаем здания и собираем ресурсы.
+• забираем накопленные задания Соколиной башни;
+• кормим ворона плодами и эссенцией;
+• собираем ресурсы (отряды должны вернуться после сброса дня);
+• покупаем энергию в магазине.
 
 [A56868][b]НЕ ДЕЛАЕМ:[/b][-]
-• не используем ускорения, кроме строительных;
+• не тратим никакие ускорения;
 • не открываем сундуки снаряжения ворона;
-• не повышаем уровень, звёзды и навыки героев;
-• не кормим ворона.
-
-[76568F][b]ПОДГОТОВКА К СРЕДЕ:[/b][-]
-Выполняем задания Соколиной башни, награды не забираем.`
-  },
-
-  wednesday: {
-    day:"Среда",
-    text:`[76568F][b]ДУЭЛЬ АЛЬЯНСОВ — СРЕДА[/b][-]
+• не тратим фрагменты героев и книги навыков;
+• не заходим в таверну и не нанимаем выживших.`
+      },
+      {
+        id: "duel_tue",
+        title: "Вторник — Развитие территории",
+        sub: "Дуэль альянсов · время сервера UTC−2",
+        text: `[76568F][b]ДУЭЛЬ АЛЬЯНСОВ — ВТОРНИК[/b][-]
 [526F91]Время сервера: UTC−2[-]
 
 [526F91][b]00:00–04:00[/b][-]
-• обучаем войска.
+• завершаем готовые постройки;
+• активно строим и тратим ускорения стройки.
+[56816D]Очки БА: строительство и соответствующие ускорения.[-]
+
+[526F91][b]04:00–08:00[/b][-]
+• обучение войск — копим до пятницы.
+
+[526F91][b]08:00–12:00[/b][-]
+• исследования — копим до среды.
+
+[526F91][b]12:00–16:00[/b][-]
+• тратим энергию (по желанию на сундуки).
+
+[526F91][b]16:00–20:00[/b][-]
+• таверна и противоядие — пропускаем до четверга.
+
+[AD8050][b]ДОПОЛНИТЕЛЬНО:[/b][-]
+• отправляем только золотые (UR) караваны и тайные операции;
+• нанимаем выживших (используем билеты найма);
+• прожимаем «молоточки» всех завершенных зданий.
+
+[A56868][b]НЕ ДЕЛАЕМ:[/b][-]
+• не забираем награды Соколиной башни (копим на среду);
+• не используем ускорения науки и обучения;
+• не открываем сундуки снаряжения ворона;
+• не тратим фрагменты героев и билеты таверны.`
+      },
+      {
+        id: "duel_wed",
+        title: "Среда — Технологии",
+        sub: "Дуэль альянсов · время сервера UTC−2",
+        text: `[76568F][b]ДУЭЛЬ АЛЬЯНСОВ — СРЕДА[/b][-]
+[526F91]Время сервера: UTC−2[-]
+
+[526F91][b]00:00–04:00[/b][-]
+• обучаем войска (без ускорений).
 [56816D]Очки БА: обучение войск и соответствующие ускорения.[-]
 
 [526F91][b]04:00–08:00[/b][-]
-• проводим исследования;
+• проводим исследования и тратим ускорения науки;
 • используем свитки обучения.
 
 [526F91][b]08:00–12:00[/b][-]
@@ -789,495 +360,602 @@ const templates = {
 
 [AD8050][b]ДОПОЛНИТЕЛЬНО:[/b][-]
 • выполняем задания Соколиной башни;
-• активно улучшаем лабораторию;
+• активно улучшаем лабораторию и прожимаем готовую науку;
 • используем свитки обучения на ветку БА;
-• открываем сундуки снаряжения ворона и экипируем его;
-• собираем ресурсы.
+• открываем сундуки снаряжения ворона и экипируем его.
 
 [A56868][b]НЕ ДЕЛАЕМ:[/b][-]
 • не используем ускорения, кроме исследовательских;
 • не заходим в таверну;
 • не улучшаем уровень, звёзды и навыки героев;
 • не кормим ворона.`
-  },
-
-  thursday: {
-    day:"Четверг",
-    text:`[76568F][b]ДУЭЛЬ АЛЬЯНСОВ — ЧЕТВЕРГ[/b][-]
+      },
+      {
+        id: "duel_thu",
+        title: "Четверг — Развитие героя",
+        sub: "Дуэль альянсов · время сервера UTC−2",
+        text: `[76568F][b]ДУЭЛЬ АЛЬЯНСОВ — ЧЕТВЕРГ[/b][-]
 [526F91]Время сервера: UTC−2[-]
 
 [526F91][b]00:00–04:00[/b][-]
-• улучшаем технологии.
+• призываем героев в таверне;
+• заливаем противоядие (опыт героев).
+[56816D]Очки БА: призыв героев и трата противоядия.[-]
 
 [526F91][b]04:00–08:00[/b][-]
-• тратим энергию; кормление ворона пропускаем.
-
-[526F91][b]08:00–12:00[/b][-]
-• противоядие, таверна, фрагменты героев и навыки героев. Тратим всё!
-
-[526F91][b]12:00–16:00[/b][-]
-• строительство и ускорения стройки. Распаковываем в пятницу.
-
-[526F91][b]16:00–20:00[/b][-]
-• обучаем войска.
-[56816D]Очки БА: обучение войск и соответствующие ускорения.[-]
-
-[AD8050][b]ДОПОЛНИТЕЛЬНО:[/b][-]
-• используем фрагменты героев и улучшаем навыки;
-• приоритет — основной отряд;
-• собираем ресурсы.
-
-[A56868][b]НЕ ДЕЛАЕМ:[/b][-]
-• не используем ускорения;
-• не нанимаем выживших;
-• не открываем сундуки снаряжения ворона;
-• не кормим ворона.
-
-[76568F][b]ПОДГОТОВКА К ПЯТНИЦЕ:[/b][-]
-Выполняем задания Соколиной башни, награды не забираем. На ночь ставим длительное строительство и мощное исследование для распаковки в пятницу.`
-  },
-
-  friday: {
-    day:"Пятница",
-    text:`[76568F][b]ДУЭЛЬ АЛЬЯНСОВ — ПЯТНИЦА[/b][-]
-[526F91]Время сервера: UTC−2[-]
-
-[526F91][b]00:00–04:00[/b][-]
-• тратим энергию; ворона пропускаем.
-
-[526F91][b]04:00–08:00[/b][-]
-• противоядие и таверна — лучше пропустить.
-
-[526F91][b]08:00–12:00[/b][-]
-• строительство и ускорения стройки.
-[56816D]Очки БА/БНВ: строительство и строительные ускорения.[-]
-
-[526F91][b]12:00–16:00[/b][-]
-• обучаем войска и используем ускорения обучения.
-[56816D]Очки БА и БНВ: обучение войск и ускорения обучения.[-]
-
-[526F91][b]16:00–20:00[/b][-]
-• исследования и ускорения исследований.
-[56816D]Очки БА: исследования и исследовательские ускорения.[-]
-
-[AD8050][b]ДОПОЛНИТЕЛЬНО:[/b][-]
-• выполняем задания Соколиной башни;
-• улучшаем технологии;
-• строим и обучаем войска;
-• собираем ресурсы.
-
-[A56868][b]ВАЖНО:[/b][-]
-• не нанимаем и не улучшаем героев;
-• не заходим в таверну;
-• не кормим и не улучшаем ворона.
-
-[76568F][b]СОВЕТ:[/b][-]
-Если очков достаточно, строительные ускорения сохраняем до вторника, исследовательские — до среды.`
-  },
-
-  saturday: {
-    day:"Суббота",
-    text:`[76568F][b]ДУЭЛЬ АЛЬЯНСОВ — СУББОТА[/b][-]
-[526F91]Время сервера: UTC−2[-]
-
-[AD8050]Если будете офлайн, поставьте щит. Следите за личными очками и очками альянса.[-]
-
-[526F91][b]00:00–04:00[/b][-]
-• ничего не делаем.
-
-[526F91][b]04:00–08:00[/b][-]
-• строительство и ускорения стройки. Не распаковываем до вторника.
-
-[526F91][b]08:00–12:00[/b][-]
-• обучаем войска и используем ускорения обучения.
-[56816D]Очки БА: обучение войск и ускорения обучения.[-]
-
-[526F91][b]12:00–16:00[/b][-]
-• исследования и ускорения исследований.
-[56816D]Очки БА: исследования и исследовательские ускорения.[-]
-
-[526F91][b]16:00–20:00[/b][-]
 • тратим энергию.
 
+[526F91][b]08:00–12:00[/b][-]
+• строительство — копим до вторника.
+
+[526F91][b]12:00–16:00[/b][-]
+• обучение войск — ставим без ускорений.
+
+[526F91][b]16:00–20:00[/b][-]
+• исследования — ставим без ускорений.
+
 [AD8050][b]ДОПОЛНИТЕЛЬНО:[/b][-]
-• отправляем UR караван;
-• проводим UR секретную операцию.
+• повышаем звёзды героев за фрагменты (UR/SSR/SR);
+• улучшаем навыки героев книгами и значками;
+• тратим все билеты призыва в таверне.
 
-[A56868][b]ВАЖНО:[/b][-]
-• не нанимаем и не улучшаем героев;
-• не заходим в таверну;
-• не кормим и не улучшаем ворона;
-• не открываем сундуки ворона.`
-  },
-
-  sunday: {
-    day:"Воскресенье",
-    text:`[76568F][b]ДУЭЛЬ АЛЬЯНСОВ — ВОСКРЕСЕНЬЕ[/b][-]
+[A56868][b]НЕ ДЕЛАЕМ:[/b][-]
+• не забираем задания Соколиной башни (копим на пятницу);
+• не тратим никакие ускорения;
+• не кормим ворона и не открываем его сундуки;
+• не нанимаем выживших.`
+      },
+      {
+        id: "duel_fri",
+        title: "Пятница — Подготовка к войне",
+        sub: "Дуэль альянсов · время сервера UTC−2",
+        text: `[76568F][b]ДУЭЛЬ АЛЬЯНСОВ — ПЯТНИЦА[/b][-]
 [526F91]Время сервера: UTC−2[-]
 
-[526F91][b]В ТЕЧЕНИЕ ДНЯ[/b][-]
-• выполняем задания Соколиной башни, награды не забираем;
-• подготавливаем здания до состояния молоточков, не распаковываем;
-• постоянно собираем ресурсы и проверяем войска при каждом входе в игру.
+[526F91][b]00:00–04:00[/b][-]
+• тратим энергию (рейды и крысы).
+[56816D]Очки БА: энергия.[-]
 
-[A56868][b]СЕГОДНЯ НЕ ДЕЛАЕМ:[/b][-]
-• не используем ускорения;
-• не заходим в таверну;
-• не повышаем уровень героев;
-• не улучшаем звёзды и навыки героев;
+[526F91][b]04:00–08:00[/b][-]
+• таверна и противоядие — пропускаем.
+
+[526F91][b]08:00–12:00[/b][-]
+• строительство — можно дотратить остатки ускорений при нехватке очков.
+
+[526F91][b]12:00–16:00[/b][-]
+• массово обучаем и повышаем уровень войск;
+• тратим ускорения обучения.
+
+[526F91][b]16:00–20:00[/b][-]
+• исследования — по желанию, если нужно добить сундуки БА.
+
+[AD8050][b]ДОПОЛНИТЕЛЬНО:[/b][-]
+• забираем накопленные задания Соколиной башни;
+• используем все ускорения тренировки армии;
+• готовим щиты мира и телепорты к завтрашнему рейду.
+
+[A56868][b]НЕ ДЕЛАЕМ:[/b][-]
+• не тратим фрагменты и книги навыков героев;
 • не кормим ворона;
-• не открываем сундуки ворона.
+• не сливаем всю энергию в ноль (оставляем запас на субботу).`
+      },
+      {
+        id: "duel_sat",
+        title: "Суббота — Рейд / КвК",
+        sub: "Дуэль альянсов · время сервера UTC−2",
+        text: `[76568F][b]ДУЭЛЬ АЛЬЯНСОВ — СУББОТА (РЕЙД)[/b][-]
+[526F91]Время сервера: UTC−2[-]
 
-[76568F][b]ПОДГОТОВКА К НОВОЙ НЕДЕЛЕ:[/b][-]
-Спокойно готовимся к новой неделе и копим ресурсы. В понедельник стартует новая Битва SvS — встречаем её во всеоружии!`
-  }
-};
+[526F91][b]00:00–04:00[/b][-]
+• таверна и противоядие — пропускаем.
+[56816D]Очки БА: рейды, лечение войск и караваны.[-]
 
-const input = document.getElementById('inputArea');
-const preview = document.getElementById('previewArea');
+[526F91][b]04:00–08:00[/b][-]
+• строительство — копим на вторник.
 
-let activeKey = null;
-let posterUrl = null;
+[526F91][b]08:00–12:00[/b][-]
+• обучение войск — лечим раненых.
 
-function escapeHTML(s) {
-  return s.replace(/[&<>"']/g, c => ({
-    '&':'&amp;',
-    '<':'&lt;',
-    '>':'&gt;',
-    '"':'&quot;',
-    "'":'&#39;'
-  }[c]));
-}
+[526F91][b]12:00–16:00[/b][-]
+• исследования — копим на среду.
 
-function renderBB(raw) {
-  let out = '';
-  let i = 0;
-  const stack = [];
+[526F91][b]16:00–20:00[/b][-]
+• тратим энергию на охоту и помощь союзникам.
 
-  while (i < raw.length) {
-    const rest = raw.slice(i);
-    let m;
+[AD8050][b]ДОПОЛНИТЕЛЬНО:[/b][-]
+• атакуем базы и отряды врага;
+• отправляем и грабим только золотые (UR) караваны и операции;
+• активно лечим солдат (ускорения лечения дают очки);
+• ставим щит мира, если уходим из игры.
 
-    if ((m = rest.match(/^\[([0-9A-Fa-f]{6})\]/))) {
-      out += '<span style="color:#' + m[1] + '">';
-      stack.push('color');
-      i += m[0].length;
-      continue;
-    }
+[A56868][b]НЕ ДЕЛАЕМ:[/b][-]
+• не оставляем базу без щита офлайн;
+• вечером не забираем награды Соколиной башни (копим на понедельник);
+• не тратим ресурсы героев, ворона и науки.`
+      },
+      {
+        id: "duel_sun",
+        title: "Воскресенье — День подготовки",
+        sub: "Дуэль альянсов · время сервера UTC−2",
+        text: `[76568F][b]ДУЭЛЬ АЛЬЯНСОВ — ВОСКРЕСЕНЬЕ (ПОДГОТОВКА)[/b][-]
+[526F91]Время сервера: UTC−2[-]
 
-    if (rest.startsWith('[-]')) {
-      if (stack.length) {
-        out += '</span>';
-        stack.pop();
-      } else {
-        out += '[-]';
+[526F91][b]ВЕСЬ ДЕНЬ[/b][-]
+• день отдыха и подготовки к новой неделе дуэли;
+• очки в Дуэль Альянсов сегодня не начисляются.
+
+[AD8050][b]ДОПОЛНИТЕЛЬНО:[/b][-]
+• выполняем задания Соколиной башни, но НЕ забираем награды (копим до 35 шт.);
+• ставим долгие постройки так, чтобы они завершились ко вторнику;
+• ставим долгие исследования так, чтобы они завершились к среде;
+• вечером отправляем сборщиков на плитку с расчётом возврата после 00:00 UTC−2.
+
+[A56868][b]НЕ ДЕЛАЕМ:[/b][-]
+• не прожимаем «молоточки» готовых зданий и науки;
+• не тратим ускорения, билеты найма, фрагменты и ресурсы ворона;
+• не забираем награды в Соколиной башне.`
       }
-      i += 3;
-      continue;
-    }
+    ]
+  },
+  {
+    id: "pve_bosses",
+    title: "Боссы, Крысы и Сырная ловушка",
+    desc: "Нашествие крыс, Сырная ловушка (Cheese Trap) и Король демонов",
+    badge: "3 шаблона",
+    items: [
+      {
+        id: "rat_swarm",
+        title: "Нашествие крыс (Rat Swarm)",
+        sub: "Оборона штаба и баз альянса · 20 волн",
+        text: `[76568F][b]НАШЕСТВИЕ КРЫС — ИНСТРУКЦИЯ[/b][-]
+[526F91]Время запуска: уточнить по UTC−2[-]
 
-    const tags = [
-      ['[b]','<b>'],
-      ['[/b]','</b>'],
-      ['[i]','<i>'],
-      ['[/i]','</i>'],
-      ['[u]','<u>'],
-      ['[/u]','</u>']
-    ];
+[56816D][b]ПОДГОТОВКА (ЗА 15 МИНУТ):[/b][-]
+• возвращаем все отряды со сбора ресурсов на базу;
+• лечим всех раненых в лазарете;
+• активируем баффы атаки и защиты;
+• проверяем наличие свободных очередей марша.
 
-    let matched = false;
+[AD8050][b]ПРАВИЛА ОБОРОНЫ:[/b][-]
+• держим 1 сильнейший отряд дома на стене;
+• остальные отряды отправляем в подкрепление союзникам (приоритет — игрокам онлайн и слабым базам);
+• на 10-й и 20-й волне крысы бьют по Штабу Альянса — отправляем туда по 1 отряду;
+• после 2 поражений волны на вашу базу прекращаются — переключайтесь на помощь другим.
 
-    for (const [tag, html] of tags) {
-      if (rest.toLowerCase().startsWith(tag)) {
-        out += html;
-        i += tag.length;
-        matched = true;
-        break;
+[A56868][b]ВАЖНО:[/b][-]
+• не выводите все войска из базы, иначе потеряете очки обороны;
+• не бейте монстров на карте во время ивента.`
+      },
+      {
+        id: "cheese_trap",
+        title: "Сырная ловушка (Cheese Trap / Крысиный король)",
+        sub: "Альянсовый сбор на босса у Штаба",
+        text: `[76568F][b]СЫРНАЯ ЛОВУШКА — БОСС АЛЬЯНСА[/b][-]
+[526F91]Время открытия: уточнить по UTC−2[-]
+
+[56816D][b]КАК НАНЕСТИ МАКСИМУМ УРОНА:[/b][-]
+• запускают сборы только топ-игроки с максимальной вместимостью;
+• остальные вступают во ВСЕ активные сборы в течение 5 минут;
+• используем героев с бонусом урона по монстрам и рейдам;
+• прожимаем боевые усилители (атака и размер отряда).
+
+[AD8050][b]ТАКТИКА:[/b][-]
+• перемещаемся в улей рядом с Ловушкой для быстрого возврата;
+• отправляем только высший тир войск (Т8–Т10);
+• если не онлайн — включите авто-вступление в сборы перед выходом.
+
+[A56868][b]НЕ ДЕЛАЕМ:[/b][-]
+• не запускаем мелкие сборы на 1–2 отряда (забивают очередь);
+• не отправляем транспортные машины и сборщиков в атаку.`
+      },
+      {
+        id: "demon_king",
+        title: "Король демонов (Скверна демонов)",
+        sub: "Мировой босс · 10 ежедневных атак (очки для КвК)",
+        text: `[76568F][b]КОРОЛЬ ДЕМОНОВ — МИРОВОЙ БОСС[/b][-]
+[526F91]Время активности: ежедневно по UTC−2[-]
+
+[56816D][b]ПОЧЕМУ ЭТО ВАЖНО:[/b][-]
+• 200 лучших игроков сервера приносят очки королевству в этап КвК;
+• личный рекорд урона даёт дополнительные награды и очки сервера;
+• атаки не тратят выносливость и не убивают ваши войска.
+
+[AD8050][b]КАК БИТЬ МАКСИМАЛЬНО ЭФФЕКТИВНО:[/b][-]
+• используем ВСЕ 10 попыток каждый день;
+• ставим сильнейший отряд героев с упором на урон по одиночной цели;
+• бьём босса вечером после прокачки героев, снаряжения или науки, чтобы зафиксировать максимальный урон.
+
+[A56868][b]НЕ ЗАБЫВАЙТЕ:[/b][-]
+• не пропускайте попытки, даже если нет времени — прожмите быстрый бой.`
       }
-    }
+    ]
+  },
+  {
+    id: "pvp_territory",
+    title: "Города, Капитолий и КвК",
+    desc: "Осада городов, Битва за Капитолий, Война королевств и Гонка за эликсиром",
+    badge: "4 шаблона",
+    items: [
+      {
+        id: "city_siege",
+        title: "Осада города / Заставы (City Siege)",
+        sub: "Территориальная битва альянса за бонусы",
+        text: `[76568F][b]ОСАДА ГОРОДА — БОЕВОЙ ПЛАН[/b][-]
+[526F91]Старт боя: уточнить по UTC−2[-]
 
-    if (matched) continue;
+[56816D][b]ПОДГОТОВКА К ШТУРМУ:[/b][-]
+• перемещаемся в сектор цели за 10 минут до снятия купола;
+• лечим лазарет до нуля и включаем боевые баффы;
+• ставим щит мира на свою базу, если не планируете принимать удары.
 
-    if (raw[i] === '\n') {
-      out += '<br>';
-      i++;
-      continue;
-    }
+[AD8050][b]ХОД БИТВЫ:[/b][-]
+• запускаем сборы Р4/Р5 и бьём одновременно по команде в чате;
+• повторяем атаки волнами до полного снятия прочности города;
+• после захвата сразу заполняем гарнизон лучшими отрядами;
+• контролируем соседние точки вокруг города.
 
-    let next = i + 1;
+[A56868][b]ЗАПРЕЩЕНО:[/b][-]
+• не бить город одиночными отрядами до снятия основного гарнизона;
+• не занимать слоты в гарнизоне низкоуровневыми войсками.`
+      },
+      {
+        id: "capitol_clash",
+        title: "Битва за Капитолий (Королевский город)",
+        sub: "Серверное сражение за трон и титулы министров",
+        text: `[76568F][b]БИТВА ЗА КАПИТОЛИЙ[/b][-]
+[526F91]Открытие купола: уточнить по UTC−2[-]
 
-    while (
-      next < raw.length &&
-      raw[next] !== '[' &&
-      raw[next] !== '\n'
-    ) {
-      next++;
-    }
+[56816D][b]РАСПРЕДЕЛЕНИЕ ЗАДАЧ:[/b][-]
+• основа (Т9–Т10) — штурм и удержание Капитолия;
+• средний состав — захват и удержание 4-х турелей (бьют по врагу в центре);
+• тыл — быстрое лечение и разведка вражеских сборов.
 
-    out += escapeHTML(raw.slice(i, next));
-    i = next;
+[AD8050][b]ПРАВИЛА БОЯ:[/b][-]
+• входим строго в сборы назначенных лидеров;
+• лечим раненых малыми партиями (по 15–30 минут) под «ручки» помощи альянса;
+• следим за таймером удержания (нужно накопить время контроля).
+
+[A56868][b]ВАЖНО:[/b][-]
+• в грязевой зоне вокруг Капитолия щиты НЕ работают — следите за войсками;
+• без команды не атакуем союзные альянсы по пакту.`
+      },
+      {
+        id: "kvk_war",
+        title: "Война королевств (КвК / SvS)",
+        sub: "Межсерверное вторжение и защита своего сервера",
+        text: `[76568F][b]ВОЙНА КОРОЛЕВСТВ (КвК)[/b][-]
+[526F91]Открытие портала: 00:00 UTC−2[-]
+
+[56816D][b]БОЕВАЯ ГОТОВНОСТЬ:[/b][-]
+• все игроки без активного участия ОБЯЗАНЫ поставить щит мира на 24 часа;
+• убираем все отряды с плиток ресурсов (их выбьют в первые минуты);
+• объединяемся с топ-альянсами сервера для защиты нашего Капитолия.
+
+[AD8050][b]ТАКТИКА ВТОРЖЕНИЯ:[/b][-]
+• летаем на вражеский сервер группами с координацией;
+• выбиваем врагов без щитов и перехватываем золотые караваны;
+• при контратаке врага мгновенно возвращаемся домой.
+
+[A56868][b]СТРОГО ЗАПРЕЩЕНО:[/b][-]
+• не оставлять базу без щита при выходе из игры;
+• не вступать в одиночные стычки против вражеских сборов.`
+      },
+      {
+        id: "elixir_scramble",
+        title: "Гонка за эликсиром (Elixir Scramble)",
+        sub: "Командный PvP-ивент по регистрации (с 15 ур. убежища)",
+        text: `[76568F][b]ГОНКА ЗА ЭЛИКСИРОМ — ИНСТРУКЦИЯ[/b][-]
+[526F91]Время боя: по расписанию регистрации UTC−2[-]
+
+[56816D][b]ПЕРЕД ВХОДОМ НА ПОЛЕ БОЯ:[/b][-]
+• входим в ивент за 5 минут до старта по кнопке события;
+• возвращаем все отряды на базу и лечим лазарет (внутри ивента войска не погибают навсегда);
+• проверяем наличие свободных телепортов.
+
+[AD8050][b]ТАКТИКА ПОБЕДЫ:[/b][-]
+• делимся на 2 группы: захват заводов эликсира и перехват конвоев;
+• удерживаем ключевые точки и не гоняемся за одиночками по краям карты;
+• при потере отрядов быстро восстанавливаемся на базе и возвращаемся в бой.
+
+[A56868][b]ВАЖНО:[/b][-]
+• если зарегистрировались — обязательно зайдите в бой, чтобы не подводить команду.`
+      }
+    ]
+  },
+  {
+    id: "solo_race",
+    title: "Особые события и Регламент",
+    desc: "Битва за выживание, Поиск вора, Викторина, Караваны и Правила",
+    badge: "4 шаблона",
+    items: [
+      {
+        id: "arms_race",
+        title: "Битва за выживание (4-час. слоты)",
+        sub: "Совмещение сундуков с Дуэлью альянсов",
+        text: `[76568F][b]БИТВА ЗА ВЫЖИВАНИЕ — СОВМЕЩЕНИЕ[/b][-]
+[526F91]Смена этапов каждые 4 часа по UTC−2[-]
+
+[56816D][b]КАК ЗАБИРАТЬ ВСЕ 3 СУНДУКА:[/b][-]
+• тратим ускорения ТОЛЬКО когда слот Битвы совпадает с темой дня БА;
+• Пн (00:00) — трата энергии;
+• Вт (00:00) — строительство и ускорения стройки;
+• Ср (04:00) — исследования и свитки;
+• Чт (00:00) — таверна и противоядие;
+• Пт (12:00) — обучение войск.
+
+[AD8050][b]СОВЕТ ПО ОЧКАМ:[/b][-]
+• каждое 1-е место приносит очки серверу в КвК;
+• если до 3-го сундука не хватает немного очков — добивайте минимумом ресурсов.
+
+[A56868][b]НЕ ДЕЛАЕМ:[/b][-]
+• не сливаем весь запас ускорений ради 1 сундука в непрофильный день.`
+      },
+      {
+        id: "thief_quiz",
+        title: "Поиск вора и Викторина альянса",
+        sub: "Еженедельные активности для сбора ресурсов и наград",
+        text: `[76568F][b]ПОИСК ВОРА И ВИКТОРИНА[/b][-]
+[526F91]Время запуска: уточнить по UTC−2[-]
+
+[56816D][b]ПОИСК ВОРА (СОВМЕСТНАЯ ОХОТА):[/b][-]
+• находим воров на карте мира вокруг улья альянса;
+• делимся координатами редких целей в чате альянса;
+• используем выносливость с умом (оставляем запас на Дуэль альянсов).
+
+[AD8050][b]ВИКТОРИНА АЛЬЯНСА:[/b][-]
+• заходим в окно события вовремя — вопросы идут на скорость;
+• сложные ответы дублируем в чат альянса для помощи новичкам;
+• за серию правильных ответов начисляются повышенные награды.
+
+[A56868][b]НАПОМИНАНИЕ:[/b][-]
+• не забывайте забирать награды из почты после завершения этапа.`
+      },
+      {
+        id: "caravans_ops",
+        title: "Золотые караваны и Тайные операции",
+        sub: "Правила отправки и грабежа в альянсе",
+        text: `[76568F][b]КАРАВАНЫ И ТАЙНЫЕ ОПЕРАЦИИ[/b][-]
+[526F91]Ежедневная активность · UTC−2[-]
+
+[56816D][b]ПРАВИЛА ОТПРАВКИ:[/b][-]
+• обновляем список до выпадения золотых (UR) караванов и операций;
+• в Дуэль альянсов (Вторник и Суббота) отправляем ТОЛЬКО золотые;
+• ставим в охрану каравана сильнейший отряд героев.
+
+[AD8050][b]ПРАВИЛА ГРАБЕЖА:[/b][-]
+• грабим только золотые караваны и операции чужих серверов;
+• не трогаем караваны игроков своего сервера и союзников (правило NAP);
+• если ваш караван не вытягивает по мощи — просите помощь в чате альянса.
+
+[A56868][b]ЗАПРЕЩЕНО:[/b][-]
+• грабить своих соклановцев и союзные кланы сервера.`
+      },
+      {
+        id: "alliance_rules",
+        title: "Регламент альянса DARK | IMPERIUM",
+        sub: "Базовые правила для закрепления в чате",
+        text: `[76568F][b]РЕГЛАМЕНТ АЛЬЯНСА DARK | IMPERIUM[/b][-]
+[526F91]Сервер #390 · Время UTC−2[-]
+
+[56816D][b]ОБЯЗАТЕЛЬНАЯ АКТИВНОСТЬ:[/b][-]
+• ежедневный вклад в технологии альянса (по отмеченной ветке);
+• нажатие кнопки помощи союзникам при каждом входе;
+• участие в Дуэли альянсов, Сырной ловушке и Короле демонов;
+• перелет в улей альянса (рядом со Штабом).
+
+[AD8050][b]ПРАВИЛА НАПАДЕНИЙ (NAP):[/b][-]
+• не атакуем базы и плитки ресурсов альянсов из списка NAP;
+• все спорные вопросы решаются через офицеров R4/R5 со скриншотами;
+• в субботу на время Рейда — обязательный щит при уходе офлайн.
+
+[A56868][b]ИСКЛЮЧЕНИЕ ИЗ КЛАНА:[/b][-]
+• отсутствие в игре более 2 дней без предупреждения офицеров.`
+      }
+    ]
   }
-
-  while (stack.length > 0) {
-    stack.pop();
-    out += '</span>';
-  }
-
-  return out;
-}
-
-function updateEditor() {
-  const n = input.value.length;
-  const el = document.getElementById('charCount');
-
-  el.textContent = n + ' / 1000';
-  el.classList.toggle('over', n > 1000);
-
-  preview.innerHTML = input.value
-    ? renderBB(input.value)
-    : '<span class="empty">Здесь появится уведомление.</span>';
-}
-
-function insertWrap(open, close) {
-  const a = input.selectionStart;
-  const b = input.selectionEnd;
-  const v = input.value;
-  const selected = v.slice(a, b);
-
-  input.setRangeText(open + selected + close, a, b, 'select');
-  input.focus();
-
-  input.setSelectionRange(
-    a + open.length,
-    a + open.length + selected.length
-  );
-
-  updateEditor();
-}
-
-document.querySelectorAll('[data-wrap]').forEach(btn => {
-  btn.addEventListener('click', () => {
-    insertWrap(btn.dataset.wrap, btn.dataset.close);
-  });
-});
-
-document.querySelectorAll('[data-color]').forEach(btn => {
-  btn.addEventListener('click', () => {
-    insertWrap('[' + btn.dataset.color + ']', '[-]');
-  });
-});
-
-input.addEventListener('input', updateEditor);
-
-document.getElementById('hideKeyboard').addEventListener('click', () => {
-  input.blur();
-});
-
-async function copyText(text, button) {
-  try {
-    if (navigator.clipboard && window.isSecureContext) {
-      await navigator.clipboard.writeText(text);
-    } else {
-      const temp = document.createElement('textarea');
-
-      temp.value = text;
-      temp.style.position = 'fixed';
-      temp.style.opacity = '0';
-
-      document.body.appendChild(temp);
-      temp.select();
-      document.execCommand('copy');
-      temp.remove();
-    }
-
-    const old = button.textContent;
-    button.textContent = 'Скопировано';
-
-    setTimeout(() => {
-      button.textContent = old;
-    }, 1500);
-
-  } catch (e) {
-    alert('Не удалось скопировать. Выделите текст и скопируйте вручную.');
-  }
-}
-
-document.getElementById('copyEditor').addEventListener('click', e => {
-  copyText(input.value, e.currentTarget);
-});
-
-const sections = ['editor', 'preview', 'templates'];
-
-function switchTab(name) {
-  input.blur();
-
-  sections.forEach(id => {
-    document.getElementById(id).classList.toggle('hidden', id !== name);
-  });
-
-  document.querySelectorAll('.tab').forEach(b => {
-    b.classList.toggle('active', b.dataset.tab === name);
-  });
-
-  if (name === 'preview') updateEditor();
-  if (name === 'templates') showHome();
-}
-
-document.querySelectorAll('.tab').forEach(b => {
-  b.addEventListener('click', () => switchTab(b.dataset.tab));
-});
-
-function showHome() {
-  ['templateHome', 'duelDays', 'templateDetail'].forEach(id => {
-    document.getElementById(id).classList.add('hidden');
-  });
-
-  document.getElementById('templateHome').classList.remove('hidden');
-}
-
-function showDays() {
-  ['templateHome', 'duelDays', 'templateDetail'].forEach(id => {
-    document.getElementById(id).classList.add('hidden');
-  });
-
-  document.getElementById('duelDays').classList.remove('hidden');
-}
-
-document.getElementById('openDuel').addEventListener('click', showDays);
-document.getElementById('backHome').addEventListener('click', showHome);
-
-document.getElementById('backDays').addEventListener('click', () => {
-  document.getElementById('posterUpload').value = '';
-  showDays();
-});
-
-const grid = document.getElementById('daysGrid');
-
-const dayOrder = [
-  'monday',
-  'tuesday',
-  'wednesday',
-  'thursday',
-  'friday',
-  'saturday',
-  'sunday'
 ];
 
-const dayNames = {
-  monday: 'Понедельник',
-  tuesday: 'Вторник',
-  wednesday: 'Среда',
-  thursday: 'Четверг',
-  friday: 'Пятница',
-  saturday: 'Суббота',
-  sunday: 'Воскресенье'
-};
-
-dayOrder.forEach(key => {
-  const b = document.createElement('button');
-
-  b.className = 'day' + (templates[key] ? '' : ' unavailable');
-
-  b.innerHTML =
-    '<strong>' + dayNames[key] + '</strong>' +
-    '<small>' +
-    (templates[key] ? 'Шаблон готов' : 'Текст ещё не добавлен') +
-    '</small>';
-
-  b.addEventListener('click', () => {
-    if (templates[key]) openTemplate(key);
-  });
-
-  grid.appendChild(b);
-});
-
-function openTemplate(key) {
-  activeKey = key;
-  input.blur();
-
-  const t = templates[key];
-
-  document.getElementById('templateHome').classList.add('hidden');
-  document.getElementById('duelDays').classList.add('hidden');
-  document.getElementById('templateDetail').classList.remove('hidden');
-
-  document.getElementById('detailTitle').textContent =
-    'Дуэль альянсов — ' + t.day;
-
-  document.getElementById('templatePreview').innerHTML = renderBB(t.text);
-
-  const count = t.text.length;
-  const countEl = document.getElementById('templateCount');
-
-  countEl.textContent = count + ' / 1000 символов';
-  countEl.style.color = count > 1000 ? '#ed8585' : '#8d98a5';
-
-  document.getElementById('posterUpload').value = '';
-
-  if (posterUrl) {
-    URL.revokeObjectURL(posterUrl);
-    posterUrl = null;
-  }
-
-  document.getElementById('poster').innerHTML =
-    '<div class="poster-placeholder">' +
-      '<strong>DARK | IMPERIUM</strong>' +
-      '<small>ДУЭЛЬ АЛЬЯНСОВ<br>' +
-      t.day.toUpperCase() +
-      '<br>ВРЕМЯ СЕРВЕРА UTC−2</small>' +
-    '</div>';
+function stripEmojis(str) {
+  return str.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE00}-\u{FE0F}\u{1F1E6}-\u{1F1FF}]/gu, '');
 }
 
-document.getElementById('posterUpload').addEventListener('change', e => {
-  const file = e.target.files && e.target.files[0];
+function onEditorInput() {
+  const ta = document.getElementById('editorArea');
+  const clean = stripEmojis(ta.value);
+  if (clean !== ta.value) {
+    const pos = ta.selectionStart;
+    ta.value = clean;
+    ta.selectionStart = ta.selectionEnd = pos;
+  }
+  const len = ta.value.length;
+  const counter = document.getElementById('charCounter');
+  counter.textContent = `${len} / 1000`;
+  counter.className = len > 1000 ? 'counter-val over' : 'counter-val';
+  renderPreview();
+}
 
-  if (!file) return;
+function wrapTag(openTag, closeTag) {
+  const ta = document.getElementById('editorArea');
+  const start = ta.selectionStart;
+  const end = ta.selectionEnd;
+  const val = ta.value;
+  const selected = val.substring(start, end) || 'текст';
+  ta.value = val.substring(0, start) + openTag + selected + closeTag + val.substring(end);
+  ta.focus();
+  ta.selectionStart = start + openTag.length;
+  ta.selectionEnd = start + openTag.length + selected.length;
+  onEditorInput();
+}
 
-  if (!file.type.startsWith('image/')) {
-    alert('Выберите файл изображения.');
-    e.target.value = '';
+function wrapColor(hex) {
+  wrapTag(`[${hex}]`, '[-]');
+}
+
+function clearEditor() {
+  document.getElementById('editorArea').value = '';
+  onEditorInput();
+}
+
+function escapeHtml(text) {
+  return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function parseGameMarkup(raw) {
+  if (!raw.trim()) return 'Здесь появится уведомление.';
+  let html = escapeHtml(raw);
+  html = html.replace(/\[b\]([\s\S]*?)\[\/b\]/gi, '<b>$1</b>');
+  html = html.replace(/\[i\]([\s\S]*?)\[\/i\]/gi, '<i>$1</i>');
+  html = html.replace(/\[u\]([\s\S]*?)\[\/u\]/gi, '<u>$1</u>');
+  html = html.replace(/\[([0-9A-Fa-f]{6})\]([\s\S]*?)\[-\]/g, '<span style="color:#$1">$2</span>');
+  return html;
+}
+
+function renderPreview() {
+  const raw = document.getElementById('editorArea').value;
+  document.getElementById('previewBox').innerHTML = parseGameMarkup(raw);
+}
+
+function copyText(raw) {
+  const clean = stripEmojis(raw);
+  if (!clean.trim()) {
+    showToast('Поле пустое');
     return;
   }
-
-  if (posterUrl) URL.revokeObjectURL(posterUrl);
-
-  posterUrl = URL.createObjectURL(file);
-
-  const img = document.createElement('img');
-  img.src = posterUrl;
-  img.alt = 'Постер ' + (templates[activeKey]?.day || '');
-
-  document.getElementById('poster').replaceChildren(img);
-});
-
-document.getElementById('copyTemplate').addEventListener('click', e => {
-  if (activeKey) {
-    copyText(templates[activeKey].text, e.currentTarget);
-  }
-});
-
-document.getElementById('useTemplate').addEventListener('click', () => {
-  if (!activeKey) return;
-
-  const t = templates[activeKey].text;
-
-  if (t.length > 1000) {
-    alert('Шаблон превышает лимит 1000 символов.');
-    return;
-  }
-
-  input.value = t;
-  updateEditor();
-  switchTab('editor');
-
-  window.scrollTo({
-    top: 0,
-    behavior: 'smooth'
+  navigator.clipboard.writeText(clean).then(() => {
+    showToast('Скопировано (' + clean.length + ' симв.)');
+    if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+  }).catch(() => {
+    const tmp = document.createElement('textarea');
+    tmp.value = clean;
+    document.body.appendChild(tmp);
+    tmp.select();
+    document.execCommand('copy');
+    document.body.removeChild(tmp);
+    showToast('Скопировано (' + clean.length + ' симв.)');
   });
-});
+}
 
-updateEditor();
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+function switchTab(tabName) {
+  document.querySelectorAll('.tab').forEach(el => {
+    el.classList.toggle('active', el.dataset.tab === tabName);
+  });
+  document.querySelectorAll('.section').forEach(sec => {
+    sec.classList.toggle('active', sec.id === 'sec-' + tabName);
+  });
+  if (tabName === 'preview') renderPreview();
+  if (tabName === 'templates') renderLibrary();
+  updateTgBackButton();
+}
+
+function getPoster(tplId) {
+  try { return localStorage.getItem('di_poster_' + tplId) || ''; } catch (e) { return ''; }
+}
+
+function savePoster(tplId, input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      localStorage.setItem('di_poster_' + tplId, e.target.result);
+      renderLibrary();
+      showToast('Постер сохранён');
+    } catch (err) {
+      showToast('Файл слишком большой для памяти браузера');
+    }
+  };
+  reader.readAsDataURL(file);
+}
+
+function removePoster(tplId) {
+  try { localStorage.removeItem('di_poster_' + tplId); } catch (e) {}
+  renderLibrary();
+  showToast('Постер удалён');
+}
+
+function useTemplate(catId, tplId) {
+  const cat = TEMPLATE_CATEGORIES.find(c => c.id === catId);
+  if (!cat) return;
+  const tpl = cat.items.find(i => i.id === tplId);
+  if (!tpl) return;
+  document.getElementById('editorArea').value = tpl.text;
+  onEditorInput();
+  switchTab('editor');
+  showToast('Шаблон загружен в редактор');
+}
+
+function openCategory(catId) {
+  activeCategory = catId;
+  renderLibrary();
+  updateTgBackButton();
+}
+
+function renderLibrary() {
+  const container = document.getElementById('libContent');
+  if (!activeCategory) {
+    container.innerHTML = `<div class="cat-grid">` + TEMPLATE_CATEGORIES.map(cat => `
+      <div class="cat-card" onclick="openCategory('${cat.id}')">
+        <div>
+          <div class="cat-title">${cat.title}</div>
+          <div class="cat-desc">${cat.desc}</div>
+        </div>
+        <div class="cat-badge">${cat.badge}</div>
+      </div>
+    `).join('') + `</div>`;
+    return;
+  }
+
+  const cat = TEMPLATE_CATEGORIES.find(c => c.id === activeCategory);
+  if (!cat) return;
+
+  let html = `<div class="back-link" onclick="openCategory(null)">← К категориям (${cat.title})</div>`;
+  html += cat.items.map(item => {
+    const poster = getPoster(item.id);
+    const len = item.text.length;
+    return `
+      <div class="tpl-card">
+        <div class="tpl-head">
+          <div>
+            <div class="tpl-title">${item.title}</div>
+            <div class="tpl-meta">${item.sub}</div>
+          </div>
+          <div class="tpl-len">${len} / 1000</div>
+        </div>
+        <div class="tpl-preview">${parseGameMarkup(item.text)}</div>
+        <div class="poster-box">
+          <div class="poster-actions">
+            <label class="file-label">
+              ${poster ? 'Заменить постер' : 'Добавить постер'}
+              <input type="file" accept="image/*" onchange="savePoster('${item.id}', this)">
+            </label>
+            ${poster ? `<button class="tool-btn" onclick="removePoster('${item.id}')">Удалить постер</button>` : ''}
+          </div>
+          ${poster ? `<img class="poster-img" src="${poster}" alt="Постер">` : ''}
+        </div>
+        <div class="tpl-btns">
+          <button class="btn btn-secondary" onclick="copyText(getTemplateText('${cat.id}', '${item.id}'))">Копировать</button>
+          <button class="btn btn-primary" onclick="useTemplate('${cat.id}', '${item.id}')">Использовать шаблон</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+  container.innerHTML = html;
+}
+
+function getTemplateText(catId, tplId) {
+  const cat = TEMPLATE_CATEGORIES.find(c => c.id === catId);
+  const tpl = cat ? cat.items.find(i => i.id === tplId) : null;
+  return tpl ? tpl.text : '';
+}
+
+renderLibrary();
 </script>
 </body>
 </html>
-
